@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 11 Fair Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful museum guide for parents on a phone; fun first, facts carried by the play
+   IDEA: a fair passport: every table is a stop that stamps it
+   PICTURE: the game itself is the picture, directly under a modest table header
+   COLOUR and TYPE: Pan-African deep green field, gold accent, red for emphasis; Archivo 800 + Source Sans 3
+   LAYOUT: one column up to 720px; home shows the passport and all ten tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1612);--ink:light-dark(#14211b,#eef0ea);--soft:light-dark(#5b6b62,#a9b8af);--card:light-dark(#f4f6f2,#13241c);--line:light-dark(#dfe5df,#24382e);--green:#0f3d2e;--gold:#f4b400;--red:#c8102e;--hi:light-dark(#0f3d2e,#f4b400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--green);color:#fff;padding:18px max(5vw,16px) 22px}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:720px;margin:0 auto}
+.top a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 0;min-height:44px;display:inline-flex;align-items:center}
+.tag{background:var(--gold);color:#14211b;font-weight:700;font-size:14px;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.head{max-width:720px;margin:14px auto 0}
+.head h1{font-size:clamp(28px,7vw,40px)}
+.head p{margin:6px 0 0;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:20px max(5vw,16px) 48px}
+.how{font-weight:600;margin:0 0 14px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+.btn.gold{background:var(--gold);color:#14211b}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.msg{background:var(--card);border-left:6px solid var(--gold);border-radius:10px;padding:14px 16px;margin-top:14px}
+.msg b{color:var(--red)}
+.small{font-size:14px;color:var(--soft)}
+h2.sec{font-size:24px;margin:28px 0 6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pick{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:56px;color:var(--ink);text-align:left;font-weight:600}
+.pick.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.score span{background:var(--card);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--green);color:#fff;border:3px solid var(--gold);border-radius:16px;padding:12px 18px;font-weight:700;z-index:9;transition:transform .35s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{max-width:720px;margin:0 auto;padding:0 max(5vw,16px) 36px;color:var(--soft);font-size:14px}
+</style>
+<header class="top"><div class="row"><a href="./" id="homeLink">Grade 11 · Colonial Africa</a><span class="tag" id="tag">Fair passport</span></div>
+<div class="head"><h1 id="title">Your fair passport</h1><p id="sub">Play a game at each table to collect all 10 stamps.</p></div></header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<footer>The American School of Egypt · Social Studies Fair · Grade 11</footer>
+
+<style>
+.pass{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px}
+.stp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:800 16px Archivo,sans-serif;color:var(--soft)}
+.stp.on{border:3px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);transform:rotate(-12deg)}
+.home{display:grid;gap:10px}
+.home a{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:14px;color:var(--ink);text-decoration:none;min-height:64px}
+.home .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--green);color:var(--gold);display:grid;place-items:center;font:800 18px Archivo,sans-serif}
+.home .n.done{background:var(--red);color:#fff}
+.home small{display:block;color:var(--soft)}
+.map{position:relative;background:var(--card);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.map svg{display:block;width:100%;height:auto}
+.land{fill:color-mix(in srgb,var(--gold) 30%,var(--card));stroke:var(--green);stroke-width:.6}
+.ppl circle{fill:var(--green);opacity:.85;transition:fill .2s}
+.ppl circle.cut{fill:var(--red)}
+.ppl text{font:700 3.1px "Source Sans 3",sans-serif;fill:var(--ink);text-anchor:middle}
+.cd{position:absolute;inset:0;display:grid;place-items:center;font:800 64px Archivo,sans-serif;color:var(--red);pointer-events:none;text-shadow:0 2px 0 #fff}
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{min-height:92px;border-radius:12px;border:0;background:var(--green);color:var(--gold);font:800 26px Archivo,sans-serif;padding:8px;transition:background .2s}
+.tile.up{background:var(--card);color:var(--ink);font:700 15px/1.2 "Source Sans 3",sans-serif;border:2px solid var(--gold)}
+.tile.done{background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--ink);font:700 15px/1.2 "Source Sans 3",sans-serif;border:2px solid var(--gold);opacity:.8}
+.tile.place.up,.tile.place.done{font-family:Archivo,sans-serif;font-weight:800}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;text-align:left;color:var(--ink);width:100%;transition:border-color .2s}
+.card h3{font-size:20px}
+.card .k{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:4px}
+.card.open{border-color:var(--gold)}
+.card .back{display:none;margin-top:8px}
+.card.open .back{display:block}
+.card.open .hint{display:none}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+</style>
+<style>
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-top:14px}
+.dot{border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.2;background:var(--card);color:var(--soft);border:1px solid var(--line);transition:background .3s}
+.dot.on{background:var(--green);color:#fff;border-color:var(--green)}
+.dot.new{background:var(--gold);color:#14211b;border-color:var(--gold)}
+.big{font:800 clamp(44px,14vw,72px)/1 Archivo,sans-serif;color:var(--hi)}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+.yr{font:800 34px Archivo,sans-serif;color:var(--red)}
+.news{background:#f6efe1;color:#1c1a14;border-radius:6px;padding:22px 18px;min-height:170px;font:700 22px/1.3 Georgia,serif;text-align:center;display:grid;place-items:center;box-shadow:0 6px 0 #d9ccb0;position:relative}
+.news small{position:absolute;top:8px;left:0;right:0;font:700 12px "Source Sans 3",sans-serif;letter-spacing:.06em;color:#7a6d52}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.two .btn{min-height:64px;line-height:1.15}
+.bar{display:flex;height:46px;border-radius:10px;overflow:hidden;border:2px solid #4a2918}
+.bar i{display:grid;place-items:center;color:#fff;font:800 13px Archivo,sans-serif;transition:flex .3s;overflow:hidden;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px 44px;gap:8px;align-items:center;margin-top:8px}
+.row .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.row b{text-align:center;font:800 20px Archivo,sans-serif}
+.row button{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 22px Archivo,sans-serif}
+.ticket{margin-top:14px;background:var(--gold);color:#14211b;border-radius:12px 40px 40px 12px;padding:16px 18px 16px 22px;position:relative}
+.ticket::before{content:"";position:absolute;left:8px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--bg)}
+.strs svg{display:block;width:100%;height:auto;background:var(--card);border-radius:14px}
+.badge rect{fill:var(--bg);stroke:var(--line);stroke-width:.6}
+.badge.on rect{stroke:var(--ink);stroke-width:1}
+.badge text{font:700 4.6px "Source Sans 3",sans-serif;fill:var(--ink);text-anchor:middle}
+.str{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.seq{display:grid;gap:8px}
+.seq button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;color:var(--ink);font-weight:600}
+.tl{border-left:4px solid var(--red);padding-left:14px;display:grid;gap:8px;margin:6px 0 16px}
+.tl div{animation:pop .35s}
+.tl b{color:var(--red);font-family:Archivo,sans-serif;margin-right:8px}
+.meter{height:22px;background:var(--card);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--red);transition:width 1.2s}
+.env{background:#efe4cc;color:#1c1a14;border:0;border-radius:12px;padding:16px;text-align:left;width:100%;position:relative;min-height:96px;box-shadow:0 4px 0 #d3c39f}
+.env h3{font-size:20px}
+.env .k{font-size:13px;font-weight:700;color:#6b5c3d}
+.env .seal{position:absolute;right:14px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 16px Archivo,sans-serif;box-shadow:inset 0 0 0 4px #9d0c24;transition:transform .4s,opacity .4s}
+.env.open .seal{transform:scale(0) rotate(90deg);opacity:0}
+.env .back{display:none;margin-top:8px;padding-right:0}
+.env.open .back{display:block;animation:pop .35s}
+.env p{margin:4px 0 0;padding-right:56px}
+.env.open p{padding-right:0}
+</style>
+
+<script>window.SITE_BASE="../";window.DEFAULT_TABLE=2;</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=window.SITE_BASE||'./';const HOME=BASE;const tableUrl=n=>BASE+'table-'+n+'/';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='g11fair-stamps';
+let stamps=[];try{stamps=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+let tt=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2800)}
+function stamp(n){if(stamps.includes(n)){toast('Table '+n+' stamp already in your passport');return}
+ stamps.push(n);try{localStorage.setItem(KEY,JSON.stringify(stamps))}catch(e){}
+ toast(stamps.length>=10?'Passport complete! You travelled from 1869 to 1994.':'Stamp collected! '+stamps.length+' of 10 tables')}
+
+const TABLES=[
+ {n:1,t:'The Berlin Conference',y:'1884 – 1885',g:'Draw a border in one second',fn:gBorder},
+ {n:2,t:'Justice Coalition: Belgium and Germany',y:'1885 – 1908',g:'Match the evidence',fn:()=>gCases(2)},
+ {n:3,t:'Justice Coalition: Britain and France',y:'1945 – 1962',g:'Match the evidence',fn:()=>gCases(3)},
+ {n:4,t:'Justice Coalition: Italy and Portugal',y:'1929 – 1974',g:'Match the evidence',fn:()=>gCases(4)},
+ {n:5,t:'Africa’s Changing Map',y:'1870 – 1994',g:'Guess, then light up Africa',fn:gMap},
+ {n:6,t:'Two Front Pages, Same Day',y:'1896 – 1994',g:'Spin or truth?',fn:gPages},
+ {n:7,t:'Who Profits Now?',y:'Then and today',g:'Split the chocolate bar',fn:gChoc},
+ {n:8,t:'The Strings Map',y:'1945 – today',g:'Pull the strings',fn:gStrings},
+ {n:9,t:'The Scramble for Africa',y:'1869 – 1914',g:'Put the Scramble in order',fn:gScramble},
+ {n:10,t:'Leaders of Independence',y:'1952 – 1994',g:'Break the seals',fn:gLeaders},
+];
+
+function home(){
+ $('#title').textContent='Your fair passport';$('#sub').textContent='Play a game at each table to collect all 10 stamps.';$('#tag').textContent='Fair passport';
+ app.innerHTML=`<div class="pass" aria-label="Stamps collected: ${stamps.length} of 10">${TABLES.map(x=>`<div class="stp${stamps.includes(x.n)?' on':''}">${x.n}</div>`).join('')}</div>
+ <p class="how">${stamps.length?`${stamps.length} of 10 stamps collected.`:'Scan the QR code at any table, or pick one below.'}</p>
+ <div class="home">${TABLES.map(x=>`<a href="${tableUrl(x.n)}"><span class="n${stamps.includes(x.n)?' done':''}">${x.n}</span><span><b>${esc(x.t)}</b><small>${esc(x.g)} · ${esc(x.y)}</small></span></a>`).join('')}</div>`;
+}
+function route(){
+ const m=/^#table-(\d+)$/.exec(location.hash);const want=m?+m[1]:(window.DEFAULT_TABLE||0);const T=want&&TABLES.find(x=>x.n==want);
+ if(!T){home();return}
+ $('#title').textContent=T.t;$('#sub').textContent=T.g;$('#tag').textContent='Table '+T.n+' · '+T.y;
+ app.innerHTML='';T.fn();window.scrollTo(0,0);
+}
+const next=n=>n<10?`<div class="btns"><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="${HOME}">My passport</a><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${tableUrl(n+1)}">Next: Table ${n+1}</a></div>`:`<div class="btns"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${HOME}">See my passport</a></div>`;
+
+/* ---------- Table 1: timed border challenge ---------- */
+function gBorder(){
+ const AF=[[17,1.4],[40,0],[54,8],[69,8],[73,10],[81,30],[87,35],[99,34],[86,52],[81,60],[83,71],[76,85],[70,92],[54,99],[51,97],[46,82],[43,58],[39,51],[39,45],[31,42],[24,44],[11,42],[6,37],[1,30],[3,23],[4,15],[11,10]];
+ const P=[['Amazigh',26,9],['Tuareg',40,17],['Fulani',14,30],['Hausa',40,29],['Ewe',22,39],['Yoruba',30,39],['Afar',83,31],['Somali',90,43],['Maasai',77,55],['Bakongo',46,59]];
+ const R=3.5,ROUNDS=3;
+ app.innerHTML=`<p class="how">You are a diplomat in Berlin, 1884. You have 3 rounds and only 2 seconds each to draw a border with your ruler. How many peoples will you split?</p>
+ <div class="score"><span id="rd">Round 0 of ${ROUNDS}</span><span id="tot">Peoples split: 0</span></div>
+ <div class="map" id="m"><svg viewBox="-2 -4 104 108" id="sv"><polygon class="land" points="${AF.map(p=>p.join(',')).join(' ')}"/><g id="old"></g>
+ <g class="ppl">${P.map((p,i)=>`<circle id="c${i}" cx="${p[1]}" cy="${p[2]}" r="${R}"/><text x="${p[1]}" y="${p[2]+R+3.6}">${p[0]}</text>`).join('')}</g>
+ <line id="ln" stroke="#c8102e" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 1.2" visibility="hidden"/></svg><div class="cd" id="cd"></div></div>
+ <div id="out" class="msg">Press start. When you see DRAW!, drag one straight line across the map.</div>
+ <div class="btns"><button class="btn gold" id="go">Start round 1</button></div><div id="end"></div>`;
+ const sv=$('#sv'),ln=$('#ln'),cd=$('#cd');let a=null,live=false,round=0,total=0,timer=null;const cutAll=new Set();
+ const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+ const set=b=>{ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',b.x);ln.setAttribute('y2',b.y);ln.setAttribute('visibility','visible')};
+ const dist=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;let t=L?((px-x1)*dx+(py-y1)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
+ function finish(b){live=false;clearTimeout(timer);cd.textContent='';
+  if(!b){$('#out').innerHTML='Too slow! The other diplomats drew the line without you. In 1884 it really was that quick.'}
+  else{const cut=P.filter((p,i)=>{const c=dist(p[1],p[2],a.x,a.y,b.x,b.y)<R;if(c){$('#c'+i).classList.add('cut');cutAll.add(p[0])}return c}).map(p=>p[0]);
+   total+=cut.length;$('#old').insertAdjacentHTML('beforeend',`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#c8102e" stroke-width=".8" opacity=".55"/>`);ln.setAttribute('visibility','hidden');
+   $('#out').innerHTML=cut.length?`Round ${round}: your line split <b>${cut.length}</b>: ${esc(cut.join(', '))}.`:`Round ${round}: a lucky miss. Real borders were not so lucky.`}
+  a=null;$('#tot').textContent='Peoples split: '+total;
+  if(round<ROUNDS){$('#go').disabled=false;$('#go').textContent='Start round '+(round+1)}
+  else{$('#go').disabled=false;$('#go').textContent='Play again';
+   $('#end').innerHTML=`<div class="msg">In about 6 seconds of drawing, you split <b>${cutAll.size}</b> of the 10 peoples on this map. Today, real borders split <b>all 10</b> of them. Nobody asked them in 1884.</div>${next(1)}`;stamp(1)}}
+ $('#go').onclick=()=>{if(round>=ROUNDS){route();return}
+  round++;$('#rd').textContent=`Round ${round} of ${ROUNDS}`;$('#go').disabled=true;let c=3;cd.textContent=c;
+  const iv=setInterval(()=>{c--;if(c>0){cd.textContent=c;return}clearInterval(iv);cd.textContent='DRAW!';live=true;timer=setTimeout(()=>{if(live)finish(a&&lastB?lastB:null)},2000)},600)};
+ let lastB=null;
+ sv.addEventListener('pointerdown',e=>{if(!live)return;a=pt(e);lastB=null;sv.setPointerCapture(e.pointerId);cd.textContent=''});
+ sv.addEventListener('pointermove',e=>{if(live&&a){lastB=pt(e);set(lastB)}});
+ sv.addEventListener('pointerup',e=>{if(live&&a){finish(pt(e))}});
+}
+
+/* ---------- Tables 2-4: memory match + case files ---------- */
+const PAIRS={
+ 2:[['Congo','Forced rubber quotas'],['Leopold II','Owned the Congo as his private property'],['Namibia','Herero and Nama genocide'],['Omaheke','Desert where the wells were guarded'],['Tanzania','Maji Maji war, 1905–07'],['Roger Casement','1904 report exposing the Congo']],
+ 3:[['Kenya','Mau Mau detention camps'],['Hola camp','11 detainees killed, 1959'],['Algeria','Independent on 5 July 1962'],['Sétif','Massacre of 8 May 1945'],['Madagascar','1947 rising crushed'],['£19.9 million','Paid to Kenyan survivors, 2013']],
+ 4:[['Libya','Desert camps, 1930–33'],['Omar Mukhtar','Hanged in 1931'],['Ethiopia','Poison gas, 1935–36'],['Wiriyamu','Massacre in Mozambique, 1972'],['Carnation Revolution','Portugal, 25 April 1974'],['Obelisk of Axum','Returned by Italy, 2005']]};
+const CASES={
+ 2:[['Congo Free State (today DR Congo)','1885 – 1908','King Leopold II owned the Congo as his private property. Villages were forced to collect rubber quotas, and those who failed were punished with terror. About 10 million people are estimated to have died (estimates vary).','In 2020 King Philippe expressed his “deepest regrets”. There has been no formal apology or reparations.'],
+  ['German South-West Africa (today Namibia)','1904 – 1908','General von Trotha ordered the destruction of the Herero. People were driven into the Omaheke desert and kept from water, then held in camps. About 80% of the Herero and 50% of the Nama died.','In 2021 Germany recognised it as genocide and offered €1.1 billion over 30 years for projects. Many Herero and Nama leaders say this is not reparations.'],
+  ['German East Africa (today Tanzania)','1905 – 1907','In the Maji Maji war, Germany burned crops and villages, causing a famine. Estimates of the dead range from about 75,000 to 300,000.','In 2023 Germany’s president asked for forgiveness in Songea, Tanzania.']],
+ 3:[['Kenya (British rule)','1952 – 1960','Tens of thousands of Kenyans were held in camps without trial, and many were tortured. In 1959, 11 detainees were beaten to death at Hola camp.','In 2013 Britain paid £19.9 million to 5,228 survivors and expressed “sincere regret”. No apology has been made.'],
+  ['Algeria (French rule)','1945 – 1962','On 8 May 1945 at Sétif and Guelma, thousands of Algerians were killed. In the war of 1954–62, torture was widespread. Algeria won independence on 5 July 1962.','France returned the skulls of 24 resistance fighters in 2020. There has been no formal apology.'],
+  ['Madagascar (French rule)','1947 – 1949','A rising against French rule was crushed. Estimates of the dead range from about 11,000 to 100,000.','In 2005 President Chirac called the repression “unacceptable”.']],
+ 4:[['Libya (Italian rule)','1930 – 1933','About 100,000 people of eastern Libya were forced into desert camps behind wire. Tens of thousands died. Omar Mukhtar was hanged on 16 September 1931.','In 2008 Italy apologised and agreed to pay $5 billion over 25 years.'],
+  ['Ethiopia (Italian invasion)','1935 – 1941','Italy used poison gas, banned by a 1925 treaty, against soldiers and civilians. In February 1937, thousands were killed in Addis Ababa.','In 2005 Italy returned the Obelisk of Axum, taken in 1937.'],
+  ['Mozambique, Angola, Guinea-Bissau (Portuguese rule)','1961 – 1974','Portugal fought long wars to keep its colonies. In December 1972 at Wiriyamu, about 385 villagers were killed.','In 2022 Portugal’s prime minister apologised for Wiriyamu.']]};
+const DEM=[['Truth','Open the archives and teach this history.'],['Apology','A full, formal apology from each state.'],['Reparations','Payment agreed with the communities harmed.'],['Return','Return remains, artefacts and documents.'],['Remembrance','Memorials in Africa and in Europe.']];
+function gCases(n){
+ const deck=shuffle(PAIRS[n].flatMap((p,i)=>[{id:i,t:p[0],place:1},{id:i,t:p[1]}]));
+ app.innerHTML=`<p class="how">Every place has its evidence. Flip two cards at a time and find all 6 matching pairs.</p>
+ <div class="score"><span id="mv">Flips: 0</span><span id="pr">Pairs: 0 of 6</span></div>
+ <div class="mem">${deck.map((c,i)=>`<button class="tile${c.place?' place':''}" data-i="${i}" aria-label="Hidden card">?</button>`).join('')}</div><div id="after"></div>`;
+ const tiles=[...app.querySelectorAll('.tile')];let open=[],moves=0,found=0,lock=false;
+ tiles.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||b.classList.contains('up')||b.classList.contains('done'))return;
+  b.classList.add('up');b.textContent=deck[i].t;b.setAttribute('aria-label',deck[i].t);open.push(i);
+  if(open.length===2){moves++;$('#mv').textContent='Flips: '+moves;const[x,y]=open;open=[];
+   if(deck[x].id===deck[y].id){[x,y].forEach(k=>{tiles[k].classList.remove('up');tiles[k].classList.add('done','pop')});found++;$('#pr').textContent=`Pairs: ${found} of 6`;if(found===6)done()}
+   else{lock=true;setTimeout(()=>{[x,y].forEach(k=>{tiles[k].classList.remove('up');tiles[k].textContent='?';tiles[k].setAttribute('aria-label','Hidden card')});lock=false},950)}}});
+ function done(){
+  $('#after').innerHTML=`<div class="msg">All evidence matched in <b>${moves}</b> flips. Now open the full case files.</div>
+  <h2 class="sec">The case files</h2><div class="cards">${CASES[n].map(c=>`<button class="card" aria-expanded="false"><div class="k">${esc(c[1])}</div><h3>${esc(c[0])}</h3><div class="hint">Tap to open the file</div><div class="back"><p><b>What happened:</b> ${esc(c[2])}</p><p style="margin-bottom:0"><b>Since then:</b> ${esc(c[3])}</p></div></button>`).join('')}</div>
+  <h2 class="sec">What would justice look like?</h2><p class="how">Pick the demand that matters most to you.</p>
+  <div class="picks">${DEM.map((d,i)=>`<button class="pick" data-d="${i}"><b>${d[0]}</b><br><span class="small">${d[1]}</span></button>`).join('')}</div><div id="dm"></div>`;
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{app.querySelectorAll('.pick').forEach(x=>x.classList.toggle('on',x===b));const d=DEM[b.dataset.d];
+   $('#dm').innerHTML=`<div class="msg">You stand for <b>${d[0]}</b>. Add your name to the Justice Wall in the Hall of Evidence.</div>${next(n)}`;stamp(n)});
+  $('#after').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+}
+
+/* ---------- Table 5: guess, then light up Africa ---------- */
+const IND=[['Ethiopia',0],['Liberia',1847],['Egypt',1922],['Libya',1951],['Sudan',1956],['Morocco',1956],['Tunisia',1956],['Ghana',1957],['Guinea',1958],
+ ...['Cameroon','Senegal','Togo','Mali','Madagascar','DR Congo','Somalia','Benin','Niger','Burkina Faso','Côte d’Ivoire','Chad','Central African Rep.','Rep. of Congo','Gabon','Nigeria','Mauritania'].map(c=>[c,1960]),
+ ['Sierra Leone',1961],['Tanzania',1961],['Burundi',1962],['Rwanda',1962],['Algeria',1962],['Uganda',1962],['Kenya',1963],['Malawi',1964],['Zambia',1964],['Gambia',1965],['Botswana',1966],['Lesotho',1966],['Mauritius',1968],['Eswatini',1968],['Equatorial Guinea',1968],['Guinea-Bissau',1974],['Mozambique',1975],['Cape Verde',1975],['Comoros',1975],['São Tomé and Príncipe',1975],['Angola',1975],['Seychelles',1976],['Djibouti',1977],['Zimbabwe',1980],['Namibia',1990],['Eritrea',1993],['South Africa',1994],['South Sudan',2011]];
+function gMap(){
+ app.innerHTML=`<p class="how">Warm-up guess: how many African countries won independence in one single year, 1960?</p>
+ <div style="display:flex;align-items:baseline;gap:12px"><span class="big" id="gv">5</span><span>countries</span></div>
+ <input type="range" min="1" max="30" value="5" id="gs" aria-label="Your guess">
+ <div class="btns"><button class="btn gold" id="lock">Lock in my guess</button></div><div id="gr"></div><div id="stage"></div>`;
+ $('#gs').oninput=()=>$('#gv').textContent=$('#gs').value;
+ $('#lock').onclick=()=>{const g=+$('#gs').value;$('#lock').disabled=true;$('#gs').disabled=true;const d=Math.abs(g-17);
+  $('#gr').innerHTML=`<div class="msg">The answer is <b>17</b>! ${d===0?'Spot on. Historian level!':d<=3?'So close!':g<17?'More than most people think.':'Fewer than you thought, but still a record.'} 1960 is called “The Year of Africa”.</div>`;play()};
+ function play(){
+  $('#stage').innerHTML=`<h2 class="sec">Now light up Africa</h2><p class="how">Press play, or drag the slider yourself.</p>
+  <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span class="big" id="cnt">2</span><span>of 54 countries free in <b class="yr" id="yr">1900</b></span></div>
+  <input type="range" min="1900" max="2011" value="1900" id="sl" aria-label="Year">
+  <div class="btns" style="margin-top:4px"><button class="btn gold" id="play">Play 1900 → 2011</button></div>
+  <div id="note" class="msg">In 1900 only Ethiopia and Liberia were free. By 1914, about 90% of Africa was ruled by Europe.</div>
+  <div class="dots">${IND.map((c,i)=>`<div class="dot" id="d${i}">${esc(c[0])}</div>`).join('')}</div>
+  <p class="small">South Africa is shown in 1994, its first election open to all. Eritrea and South Sudan became independent from other African states. Ethiopia was occupied by Italy in 1936–41.</p><div id="fin"></div>`;
+  const NOTES={1922:'1922: Egypt gains formal independence from Britain.',1951:'1951: Libya becomes independent.',1957:'1957: Ghana is the first country south of the Sahara to win independence.',1960:'1960, “The Year of Africa”: 17 countries in one year!',1962:'1962: Algeria wins independence after an eight-year war.',1975:'1975: Portugal’s colonies are freed after the Carnation Revolution.',1980:'1980: Zimbabwe becomes independent.',1990:'1990: Namibia becomes independent.',1994:'1994: South Africa holds its first election open to all.',2011:'2011: South Sudan becomes Africa’s 54th country.'};
+  const sl=$('#sl');let last='',stamped=false,tm=null;
+  const draw=()=>{const y=+sl.value;let n=0;IND.forEach((c,i)=>{const on=c[1]<=y;n+=on;$('#d'+i).className='dot'+(on?(c[1]===y?' new':' on'):'')});$('#cnt').textContent=n;$('#yr').textContent=y;
+   const k=Object.keys(NOTES).filter(v=>+v<=y).pop();if(k&&k!==last){$('#note').textContent=NOTES[k];last=k}
+   if(y>=1994&&!stamped){stamped=true;$('#fin').innerHTML=next(5);stamp(5)}};
+  sl.oninput=draw;
+  $('#play').onclick=()=>{clearInterval(tm);sl.value=1900;last='';draw();tm=setInterval(()=>{if(+sl.value>=2011){clearInterval(tm);return}sl.value=+sl.value+1;draw()},90)};
+  draw();$('#stage').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+}
+
+/* ---------- Table 6: spin or truth ---------- */
+const SPIN=[
+ ['Kenya, 1959','Eleven Hola camp detainees died after drinking contaminated water.',0,'That was the official story. The truth came out within weeks.'],
+ ['Kenya, 1959','Guards at Hola camp beat 11 detainees to death.',1,'The cover story collapsed and caused a scandal in Britain’s Parliament.'],
+ ['Algeria, 1945','About 1,500 people died in the Sétif unrest.',0,'This was France’s official count.'],
+ ['Algeria, 1945','Algerian estimates of the Sétif dead reach 45,000.',1,'Historians agree that thousands of civilians were killed.'],
+ ['Congo, 1960','Independence crowns the work of “the genius of King Leopold II”.',0,'King Baudouin of Belgium said this on independence day.'],
+ ['Congo, 1960','The Congolese suffered “humiliating slavery” forced on them.',1,'Patrice Lumumba said this the same day, replying to the king.'],
+ ['Namibia, 1904','A rebellion in South-West Africa is being put down.',0,'That is how it was presented in Germany.'],
+ ['Namibia, 1904','General von Trotha ordered the Herero driven out or killed.',1,'Germany recognised it as genocide in 2021.'],
+ ['Mozambique, 1973','Portugal says there was no massacre at Wiriyamu.',0,'Portugal denied it when the news broke in 1973.'],
+ ['Mozambique, 1972','About 385 villagers were killed at Wiriyamu.',1,'Portugal apologised in 2022.']];
+function gPages(){
+ const deck=shuffle(SPIN);let i=0,score=0;
+ app.innerHTML=`<p class="how">You are the editor. Is each headline what Europe was told, or what really happened?</p>
+ <div class="score"><span id="ct">Headline 1 of ${deck.length}</span><span id="sc">Score: 0</span></div>
+ <div class="news" id="np"></div>
+ <div class="two"><button class="btn" id="b0" style="background:#7a6d52">What Europe<br>was told</button><button class="btn" id="b1" style="background:var(--red)">What really<br>happened</button></div><div id="fb"></div>`;
+ const show=()=>{const c=deck[i];$('#np').innerHTML=`<small>${esc(c[0].toUpperCase())}</small>“${esc(c[1])}”`;$('#np').classList.remove('pop');void $('#np').offsetWidth;$('#np').classList.add('pop');$('#ct').textContent=`Headline ${i+1} of ${deck.length}`};
+ const pick=v=>{const c=deck[i];const ok=v===c[2];if(ok)score++;else{$('#np').classList.remove('shake');void $('#np').offsetWidth;$('#np').classList.add('shake')}
+  $('#sc').textContent='Score: '+score;$('#fb').innerHTML=`<div class="msg"><b>${ok?'Correct!':'Not quite.'}</b> ${c[2]?'This really happened.':'This is what Europe was told.'} ${esc(c[3])}</div>`;
+  i++;if(i<deck.length){setTimeout(show,250)}else{$('#b0').disabled=$('#b1').disabled=true;$('#np').innerHTML='<small>FINAL EDITION</small>Same day, two stories. Who gets to write the front page?';
+   $('#fb').insertAdjacentHTML('beforeend',`<div class="msg">You scored <b>${score} of ${deck.length}</b>. ${score>=8?'A sharp editor: you can spot spin.':'Spin is hard to spot. That is why it worked for so long.'}</div>${next(6)}`);stamp(6)}};
+ $('#b0').onclick=()=>pick(0);$('#b1').onclick=()=>pick(1);show();
+}
+
+/* ---------- Table 7: split the chocolate bar ---------- */
+const SPL=[['Cocoa farmer','#f4b400',6],['Traders, ports and processing','#a8683f',10],['Chocolate company','#6b3e26',35],['Shop','#3b2416',44],['Taxes and other','#9aa59f',5]];
+const PROD=[['Chocolate','Cocoa','Côte d’Ivoire and Ghana','Côte d’Ivoire and Ghana grow about 60% of the world’s cocoa.'],
+ ['Phone','Cobalt','DR Congo','DR Congo mines about 70% of the world’s cobalt, used in batteries.'],
+ ['Coffee','Coffee beans','Ethiopia','Ethiopia, where coffee comes from, is Africa’s biggest grower.'],
+ ['Gold ring','Gold','Ghana','Ghana is Africa’s largest gold producer; many big mines are foreign-owned.'],
+ ['Petrol','Oil','Nigeria','Nigeria is one of Africa’s biggest oil producers; spills have damaged the Niger Delta.'],
+ ['T-shirt','Cotton','Burkina Faso and Benin','Most of their cotton is exported raw and made into clothes elsewhere.']];
+function gChoc(){
+ const v=[4,4,4,4,4];
+ app.innerHTML=`<p class="how">A chocolate bar costs 100%. Use + and − to share it out the way you think it really goes.</p>
+ <div class="bar" id="mine"></div><p class="small" id="left"></p>
+ <div id="rows">${SPL.map((s,i)=>`<div class="row"><span><span class="sw" style="background:${s[1]}"></span>${s[0]}</span><button data-i="${i}" data-d="-1" aria-label="Less for ${s[0]}">−</button><b id="v${i}"></b><button data-i="${i}" data-d="1" aria-label="More for ${s[0]}">+</button></div>`).join('')}</div>
+ <div class="btns"><button class="btn gold" id="rev">Show the real split</button></div><div id="real"></div>
+ <h2 class="sec">Where does it start?</h2><p class="how">Pick something from our shop to get your ticket.</p>
+ <div class="picks">${PROD.map((p,i)=>`<button class="pick" data-p="${i}"><b>${p[0]}</b></button>`).join('')}</div><div id="pm"></div>`;
+ const step=5;
+ const bar=(el,vals,unit)=>{el.innerHTML=vals.map((x,i)=>`<i style="flex:${x};background:${SPL[i][1]}">${x>=8?x+unit:''}</i>`).join('')};
+ const draw=()=>{const tot=v.reduce((a,b)=>a+b,0)*step;v.forEach((x,i)=>$('#v'+i).textContent=x*step+'%');bar($('#mine'),v.map(x=>x*step),'%');$('#left').textContent=tot===100?'Your split adds up to 100%.':tot<100?`${100-tot}% still to share out.`:`That is ${tot-100}% too much.`;$('#rev').disabled=tot!==100};
+ app.querySelectorAll('#rows button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=Math.max(0,Math.min(20,v[i]+(+b.dataset.d)));draw()});draw();
+ let stamped=false;
+ $('#rev').onclick=()=>{$('#real').innerHTML=`<h2 class="sec">The real split</h2><div class="bar" id="rb"></div>
+  <div class="msg">The cocoa farmer gets only about <b>6%</b>, while the shop and the chocolate company take about <b>79%</b>. You gave the farmer <b>${v[0]*step}%</b>. (Approximate figures; estimates vary.)</div>`;bar($('#rb'),SPL.map(s=>s[2]),'%');$('#real').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{app.querySelectorAll('.pick').forEach(x=>x.classList.toggle('on',x===b));const p=PROD[b.dataset.p];
+  $('#pm').innerHTML=`<div class="ticket"><div class="small" style="color:#5a4300;font-weight:700">RESOURCE TRAIL TICKET</div><h3 style="font-size:24px;margin:4px 0">${esc(p[1])} from ${esc(p[2])}</h3><div>${esc(p[3])}</div><div style="margin-top:8px;font-weight:800">Take me to Table 8!</div></div>${next(7)}`;
+  if(!stamped){stamped=true;stamp(7)}});
+}
+
+/* ---------- Table 8: strings map ---------- */
+const BAD={France:[2,10],Britain:[2,32],USA:[2,54],IMF:[2,76],Italy:[2,98],Russia:[130,10],China:[130,32],Japan:[130,54],'Gulf states':[130,76]};
+const STR=[['Money','#f4b400',[[26,40,'France'],[42,52,'France']],'The CFA franc, created in 1945, still links the money of 14 African countries to France and the euro. Reforms since 2019 have loosened some ties.'],
+ ['Debt','#c8102e',[[58,62,'China'],[65,45,'China'],[50,75,'IMF'],[80,55,'Gulf states']],'Many African countries owe large loans to China, Gulf states, Western banks and the IMF. IMF loans often come with conditions, such as spending cuts.'],
+ ['Soldiers','#0f3d2e',[[87,35,'USA'],[87,35,'France'],[87,35,'China'],[87,35,'Japan'],[87,35,'Italy'],[22,28,'Russia'],[55,48,'Russia']],'Djibouti alone hosts bases of the USA, France, China, Japan and Italy. Russian forces work in Mali and the Central African Republic. Since 2022 French troops have left several countries.'],
+ ['Mines and oil','#1d4ed8',[[52,64,'China'],[33,43,'Britain'],[33,43,'USA']],'Companies from China run most of DR Congo’s big cobalt mines. British and American oil companies have worked in Nigeria’s oil fields for decades.']];
+function gStrings(){
+ const tx=([x,y])=>[35+x*.9,8+y*.9];
+ const AF=[[17,1.4],[40,0],[54,8],[69,8],[73,10],[81,30],[87,35],[99,34],[86,52],[81,60],[83,71],[76,85],[70,92],[54,99],[51,97],[46,82],[43,58],[39,51],[39,45],[31,42],[24,44],[11,42],[6,37],[1,30],[3,23],[4,15],[11,10]];
+ app.innerHTML=`<p class="how">Neo-colonialism means influence without colonies. Pull each string and watch who is tied to Africa today.</p>
+ <div class="strs"><svg viewBox="0 0 160 116"><polygon class="land" points="${AF.map(p=>tx(p).join(',')).join(' ')}"/><g id="lines"></g>
+ ${Object.entries(BAD).map(([k,[x,y]])=>`<g class="badge" id="bg-${k.replace(/\s/g,'')}"><rect x="${x}" y="${y}" width="28" height="9" rx="2"/><text x="${x+14}" y="${y+6}">${k}</text></g>`).join('')}</svg></div>
+ <div class="picks" style="margin-top:12px">${STR.map((s,i)=>`<button class="pick" data-s="${i}" style="border-left:10px solid ${s[1]}"><b>Pull: ${s[0]}</b></button>`).join('')}</div><div id="sm"></div>
+ <div id="vote"></div>`;
+ const pulled=new Set();
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s,s=STR[i];pulled.add(i);b.classList.add('on');
+  $('#lines').innerHTML=s[2].map(([x,y,k])=>{const[a,c]=tx([x,y]);const[bx,by]=BAD[k];const ex=bx<80?bx+28:bx,ey=by+4.5;return `<circle cx="${a}" cy="${c}" r="1.6" fill="${s[1]}"/><path class="str" stroke="${s[1]}" d="M${a},${c} Q${(a+ex)/2},${Math.min(c,ey)-12} ${ex},${ey}"/>`}).join('');
+  app.querySelectorAll('.badge').forEach(g=>g.classList.remove('on'));s[2].forEach(([,,k])=>$('#bg-'+k.replace(/\s/g,'')).classList.add('on'));
+  $('#sm').innerHTML=`<div class="msg" style="border-left-color:${s[1]}"><b>${s[0]}</b>: ${esc(s[3])}</div>`;
+  if(pulled.size===STR.length&&!$('#vote').innerHTML)vote()});
+ function vote(){$('#vote').innerHTML=`<h2 class="sec">You decide</h2><p class="how">Are these ties control, or partnerships African governments choose?</p>
+  <div class="picks"><button class="pick" data-v="0"><b>Mostly control</b></button><button class="pick" data-v="1"><b>A bit of both</b></button><button class="pick" data-v="2"><b>Mostly partnership</b></button></div><div id="vm"></div>`;
+  const V=['Kwame Nkrumah agreed: he warned that flag independence is not real independence if money and resources are controlled from abroad.','Many historians would agree: some ties bring roads, jobs and loans; some take away control.','Many governments say they choose their partners freely, picking between old powers and new ones.'];
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#vm').innerHTML=`<div class="msg">${V[b.dataset.v]} Pin your luggage tag on our map.</div>${next(8)}`;stamp(8)});
+  $('#vote').scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+
+/* ---------- Table 9: put the Scramble in order ---------- */
+const SCR=[['1869','The Suez Canal opens in Egypt'],['1882','Britain occupies Egypt'],['1884–85','The Berlin Conference divides Africa'],['1885','Leopold II takes the Congo as his own'],['1896','At Adwa, Ethiopia defeats Italy and stays free'],['1898','Britain and France face off at Fashoda, Sudan'],['1904','Germany’s war on the Herero and Nama begins'],['1911','Italy invades Libya']];
+function gScramble(){
+ const deck=shuffle(SCR.map((s,i)=>({...s,i})));let want=0,miss=0;
+ app.innerHTML=`<p class="how">The Scramble happened in about 30 years. Tap the events in order, starting with the earliest.</p>
+ <div class="score"><span id="pg">Placed: 0 of 8</span><span id="ms">Wrong taps: 0</span></div>
+ <div class="tl" id="tl"><div class="small">Your timeline starts here…</div></div><div class="seq" id="sq">${deck.map(d=>`<button data-i="${d.i}">${esc(d[1])}</button>`).join('')}</div><div id="end"></div>`;
+ app.querySelectorAll('#sq button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===want){if(want===0)$('#tl').innerHTML='';$('#tl').insertAdjacentHTML('beforeend',`<div><b>${SCR[i][0]}</b>${esc(SCR[i][1])}</div>`);b.remove();want++;$('#pg').textContent=`Placed: ${want} of 8`;
+   if(want===SCR.length){$('#end').innerHTML=`<h2 class="sec">Europe’s share of Africa</h2><div class="meter"><i id="mt" style="width:10%"></i></div><p class="small" id="mtl">1870: about 10%</p>
+    <div class="msg">${miss===0?'Perfect order, no wrong taps!':miss<=3?`Only ${miss} wrong tap${miss>1?'s':''}. Well done!`:'You got there!'} By 1914, about <b>90%</b> of Africa was ruled by seven European powers. Only Ethiopia and Liberia stayed free.</div>${next(9)}`;
+    setTimeout(()=>{$('#mt').style.width='90%';$('#mtl').textContent='1914: about 90%'},300);stamp(9)}}
+  else{miss++;$('#ms').textContent='Wrong taps: '+miss;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(i>want?'Something happened before that…':'That one is already placed')}});
+}
+
+/* ---------- Table 10: break the seals ---------- */
+const LEAD=[['Gamal Abdel Nasser','Egypt','Led the 1952 revolution and took back the Suez Canal in 1956.','Led Egypt until his death in 1970.'],
+ ['Kwame Nkrumah','Ghana','Led Ghana to independence in 1957, the first south of the Sahara.','Overthrown in a coup in 1966; died in exile in 1972.'],
+ ['Jomo Kenyatta','Kenya','Jailed by the British for eight years, then led Kenya to independence in 1963.','Led Kenya until his death in 1978.'],
+ ['Patrice Lumumba','DR Congo','Became the Congo’s first prime minister in 1960.','Overthrown and killed in January 1961. In 2022 Belgium returned his remains, a single tooth, to his family.'],
+ ['Julius Nyerere','Tanzania','Led Tanganyika to independence in 1961, peacefully.','Stepped down by choice in 1985.'],
+ ['Amílcar Cabral','Guinea-Bissau and Cape Verde','Led the fight against Portuguese rule.','Assassinated in January 1973, months before Guinea-Bissau declared independence.'],
+ ['Samora Machel','Mozambique','Became Mozambique’s first president in 1975.','Died in a plane crash in 1986.'],
+ ['Nelson Mandela','South Africa','Spent 27 years in prison for fighting apartheid.','Elected president in 1994; stepped down in 1999.']];
+function gLeaders(){
+ let opened=0;
+ app.innerHTML=`<p class="how">Each envelope holds a secret: what happened to the leader after freedom. Break all 8 seals.</p>
+ <div class="score"><span id="op">Seals broken: 0 of 8</span></div><div class="meter" style="margin-bottom:14px"><i id="fm" style="width:0;background:var(--gold)"></i></div>
+ <div class="cards">${LEAD.map((l,i)=>`<button class="env" data-i="${i}" aria-expanded="false"><div class="k">${esc(l[1])}</div><h3>${esc(l[0])}</h3><p>${esc(l[2])}</p><span class="seal" aria-hidden="true">${i+1}</span><div class="back"><b style="color:var(--red)">What happened:</b> ${esc(l[3])}</div></button>`).join('')}</div><div id="end"></div>`;
+ app.querySelectorAll('.env').forEach(b=>b.onclick=()=>{if(b.classList.contains('open'))return;b.classList.add('open');b.setAttribute('aria-expanded','true');opened++;
+  $('#op').textContent=`Seals broken: ${opened} of 8`;$('#fm').style.width=opened/8*100+'%';
+  if(opened===8){$('#end').innerHTML=`<div class="msg">All 8 seals broken. Freedom came at a price: of these 8 leaders, <b>2 were killed</b>, <b>1 was overthrown</b> and <b>1 died in a crash</b>. Which story surprised you most?</div>${next(10)}`;stamp(10)}});
+}
+
+addEventListener('hashchange',route);
+$('#homeLink').href=HOME;
+route();
+}
+</script>
+</body>
+</html>
